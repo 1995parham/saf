@@ -47,7 +47,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/bake-action@v7
         env:
-          TAG: ${{ github.ref_name }}
+          # A branch name with a slash is not a valid image tag, so such a branch only builds.
+          TAG: ${{ contains(github.ref_name, '/') && github.sha || github.ref_name }}
         with:
           files: "build/package/docker-bake.hcl"
-          push: true
+          push: ${{ !contains(github.ref_name, '/') }}
