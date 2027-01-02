@@ -9,6 +9,10 @@ services:
       saf_nats__url: nats://nats:4222
       saf_telemetry__trace__endpoint: jaeger:4317
     command: c
+    depends_on:
+      - nats
+    # NATS may not accept connections yet when this starts.
+    restart: on-failure
 
   saf-producer:
     build:
@@ -22,6 +26,10 @@ services:
         published: 1378
         protocol: tcp
     command: p
+    depends_on:
+      - nats
+    # NATS may not accept connections yet when this starts.
+    restart: on-failure
 
   nats:
     image: docker.io/library/nats
